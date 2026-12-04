@@ -68,6 +68,11 @@ class BaseModuleService:
         with store.edit(self.MODULE):
             return self._run_action(entry_id, action)
 
+    def _already_effective(self, entry: dict[str, Any], action: str) -> bool:
+        """原动作是否已生效：记录当前状态已是该动作的目标状态。"""
+        target = self.ACTION_RULES.get(action)
+        return target is not None and entry.get("status") == target
+
     def _run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
         entry = store.find(self.MODULE, entry_id)
         if entry is None:
@@ -75,6 +80,9 @@ class BaseModuleService:
         target = self.ACTION_RULES.get(action)
         if target is None:
             return None, f"动作「{action}」不属于{self.MODULE}可执行范围"
+        if entry.get("status") == target:
+            # 刷新、断线重连或切回旧定义后的重复提交：原动作已生效，不再跑一次
+            return entry, f"{self.ENTITY}已{action}（原动作已生效，无需重复办理）"
         hold = self.ACTION_HOLD
         if hold and action == hold['action']:
             field = hold['match_field']

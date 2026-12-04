@@ -15,6 +15,7 @@ from app.business import (
     get_workshop_names,
     get_document_titles,
 )
+from app.services.action_definitions import rehearse_action_switch
 
 router = APIRouter(prefix="/api/business", tags=["跨模块业务"])
 
@@ -68,6 +69,12 @@ def training_quota(master: str) -> dict:
 def restoration_recommendations() -> list[dict]:
     """从田野调查中提取的修复建议列表。"""
     return get_restoration_recommendations()
+
+
+@router.get("/action-switch-rehearsal")
+def action_switch_rehearsal() -> dict:
+    """动作定义切换预演：分别验证田野调查与修复保护的旧调用及共用定义结果。"""
+    return rehearse_action_switch()
 
 
 @router.get("/aggregate/{year}")

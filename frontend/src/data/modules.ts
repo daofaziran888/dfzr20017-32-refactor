@@ -1,4 +1,5 @@
 import type { ModuleMeta } from './types'
+import { sharedActionDefinition } from './action-definitions'
 
 // 工作台从此处读取各模块的字段、状态和可执行操作。
 export const MODULES: ModuleMeta[] = [
@@ -80,10 +81,8 @@ export const MODULES: ModuleMeta[] = [
     entity: "调查报告",
     desc: "专家在田野调查中核对调查对象和发现内容，由负责人执行提交报告。",
     fields: ["调查地点", "调查对象", "发现内容", "调查日期", "登记编号", "负责人", "生效版本", "备注说明"],
-    statuses: ["草稿", "待确认", "已确认", "已撤回"],
-    actions: ["提交报告", "提交确认", "撤回记录"],
+    ...sharedActionDefinition("提交报告"),
     hold: null,
-    actionTargets: {"提交报告": "已确认", "提交确认": "待确认", "撤回记录": "已撤回"},
     metrics: ["调查报告总数", "待确认报告", "已确认报告"],
   },
   {
@@ -140,10 +139,8 @@ export const MODULES: ModuleMeta[] = [
     entity: "修复记录",
     desc: "保护单位在修复保护中核对修复方案和施工日期，由负责人执行启动修复。",
     fields: ["修复对象", "病害描述", "修复方案", "施工日期", "登记编号", "负责人", "生效版本", "备注说明"],
-    statuses: ["草稿", "待确认", "已确认", "已撤回"],
-    actions: ["启动修复", "提交确认", "撤回记录"],
+    ...sharedActionDefinition("启动修复"),
     hold: null,
-    actionTargets: {"启动修复": "已确认", "提交确认": "待确认", "撤回记录": "已撤回"},
     metrics: ["修复记录总数", "待确认修复", "已确认修复"],
   },
   {
